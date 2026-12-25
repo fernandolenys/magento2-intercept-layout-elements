@@ -15,6 +15,14 @@
 					<source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
 					<comment>Highlights layout blocks and containers on hover and shows their names on the storefront. Visible to every visitor: do not enable in production. Flush the Blocks HTML and Page caches after changing it.</comment>
 				</field>
+				<field id="show_block_details" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" translate="label comment">
+					<label>Show Block Class and Template</label>
+					<source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+					<comment>Also shows the PHP class and the template of each block on hover. Flush the Blocks HTML and Page caches after changing it.</comment>
+					<depends>
+						<field id="enabled">1</field>
+					</depends>
+				</field>
 			</group>
 		</section>
 	</system>

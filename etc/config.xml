@@ -4,6 +4,7 @@
 		<lenys_intercept>
 			<general>
 				<enabled>1</enabled>
+				<show_block_details>0</show_block_details>
 			</general>
 		</lenys_intercept>
 	</default>
