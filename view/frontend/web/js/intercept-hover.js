@@ -10,13 +10,32 @@
     label.className = 'intercept-label';
     overlay.appendChild(label);
 
-    // Both attributes hold space-separated values in the same order.
-    function getLabelText(element) {
-        const types = element.getAttribute('intercept_type').split(' ');
+    // All attributes hold space-separated values in the same order.
+    function getValues(element, attribute) {
+        return (element.getAttribute(attribute) || '').split(' ');
+    }
 
-        return element.getAttribute('intercept_name').split(' ')
-            .map((name, index) => name + ' (' + types[index] + ')')
-            .join('\n');
+    function getLabelText(element) {
+        const types = getValues(element, 'intercept_type');
+        // Present only when the class and template are enabled in the admin; "-" means no value.
+        const details = {
+            class: getValues(element, 'intercept_class'),
+            template: getValues(element, 'intercept_template')
+        };
+
+        return getValues(element, 'intercept_name').map((name, index) => {
+            const lines = [name + ' (' + types[index] + ')'];
+
+            Object.keys(details).forEach((key) => {
+                const value = details[key][index];
+
+                if (value && value !== '-') {
+                    lines.push('  ' + key + ': ' + value);
+                }
+            });
+
+            return lines.join('\n');
+        }).join('\n');
     }
 
     // Shows the label above the element or, without room there, at its visible top.

@@ -5,6 +5,7 @@ namespace Lenys\Intercept\Plugin;
 
 use Lenys\Intercept\Helper\Data as Helper;
 use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Layout;
 
 class InterceptLayoutElement
@@ -13,6 +14,11 @@ class InterceptLayoutElement
      * Blocks rendered inside <head>, where a <span> would be invalid.
      */
     private const HEAD_BLOCKS = ['head.additional', 'require.js'];
+
+    /**
+     * Keeps the attribute values aligned when an element has no class or template.
+     */
+    private const NO_VALUE = '-';
 
     /**
      * @var Escaper
@@ -86,27 +92,53 @@ class InterceptLayoutElement
         }
 
         return '<span class="intercept-name" style="display:none">' . $this->escaper->escapeHtml($name) . '</span>'
-            . $this->addAttributes($name, $html, $type);
+            . $this->addAttributes($this->getAttributeValues($layout, $name, $type), $html);
     }
 
     /**
-     * Add intercept_name and intercept_type to the first HTML element, skipping comments and name spans.
+     * Get the values of the intercept_* attributes, keyed by attribute suffix.
+     */
+    private function getAttributeValues(Layout $layout, string $name, string $type): array
+    {
+        $values = ['name' => $name, 'type' => $type];
+
+        if ($this->helper->isBlockDetailsEnabled()) {
+            $block = $type === 'block' ? $layout->getBlock($name) : null;
+            // Interceptor is the class Magento generates for plugins, not the one written in the module.
+            $values['class'] = $block ? preg_replace('~\\\\Interceptor$~', '', get_class($block)) : self::NO_VALUE;
+            $values['template'] = ($block instanceof Template ? $block->getTemplate() : null) ?: self::NO_VALUE;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Add the intercept_* attributes to the first HTML element, skipping comments and name spans.
      *
      * When nested layout elements share the same HTML element, the values are space-separated,
-     * from the outermost to the innermost, in the same order in both attributes.
+     * from the outermost to the innermost, in the same order in all attributes.
      */
-    private function addAttributes(string $name, string $html, string $type): string
+    private function addAttributes(array $values, string $html): string
     {
         $pattern = '~^((?:\s++|<!--.*?-->|<span class="intercept-name" style="display:none">[^<]*+</span>)*+<[a-z][\w:-]*+)'
-            . '(?: intercept_name="([^"]*+)" intercept_type="([^"]*+)")?~is';
+            . '((?: intercept_[a-z]++="[^"]*+")*+)~is';
 
         $output = preg_replace_callback(
             $pattern,
-            function (array $match) use ($name, $type): string {
-                $names = $this->escaper->escapeHtmlAttr($name, false) . (isset($match[2]) ? ' ' . $match[2] : '');
-                $types = $type . (isset($match[3]) ? ' ' . $match[3] : '');
+            function (array $match) use ($values): string {
+                preg_match_all('~ intercept_([a-z]++)="([^"]*+)"~', $match[2], $found);
+                $inner = array_combine($found[1], $found[2]);
+                $innerCount = $inner ? count(explode(' ', $inner['name'])) : 0;
+                $attributes = '';
 
-                return $match[1] . ' intercept_name="' . $names . '" intercept_type="' . $types . '"';
+                foreach ($values as $key => $value) {
+                    // Inner HTML cached before the details were enabled has no class and template.
+                    $innerValue = $inner[$key] ?? implode(' ', array_fill(0, $innerCount, self::NO_VALUE));
+                    $attributes .= ' intercept_' . $key . '="'
+                        . rtrim($this->escaper->escapeHtmlAttr($value, false) . ' ' . $innerValue) . '"';
+                }
+
+                return $match[1] . $attributes;
             },
             $html
         );
