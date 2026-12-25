@@ -1,0 +1,25 @@
+/* Outline instead of border, so the page does not shift on hover. */
+.intercept-hover {
+    outline: 2px solid #006bb4 !important;
+    outline-offset: -2px !important;
+}
+
+/* Covers the hovered element; position and size are set by intercept-hover.js. */
+.intercept-overlay {
+    position: fixed;
+    z-index: 2147483647;
+    display: none;
+    background: rgba(0, 107, 180, .15);
+    /* Lets clicks and hover reach the element below. */
+    pointer-events: none;
+}
+
+/* One line per layout element, from the outermost to the innermost. */
+.intercept-label {
+    position: absolute;
+    padding: 2px 6px;
+    background: #006bb4;
+    color: #fff;
+    font: 12px/1.4 monospace;
+    white-space: pre;
+}

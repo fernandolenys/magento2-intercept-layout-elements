@@ -1,0 +1,17 @@
+{
+    "name": "lenys/module-intercept",
+    "description": "Intercept the rendered output of layout blocks and containers",
+    "type": "magento2-module",
+    "license": "GPL-3.0",
+    "require": {
+        "magento/framework": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Lenys\\Intercept\\": ""
+        }
+    }
+}
