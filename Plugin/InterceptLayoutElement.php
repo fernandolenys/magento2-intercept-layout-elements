@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Lenys\Intercept\Plugin;
 
+use Lenys\Intercept\Helper\Data as Helper;
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Layout;
 
@@ -19,11 +20,18 @@ class InterceptLayoutElement
     private $escaper;
 
     /**
-     * @param Escaper $escaper
+     * @var Helper
      */
-    public function __construct(Escaper $escaper)
+    private $helper;
+
+    /**
+     * @param Escaper $escaper
+     * @param Helper $helper
+     */
+    public function __construct(Escaper $escaper, Helper $helper)
     {
         $this->escaper = $escaper;
+        $this->helper = $helper;
     }
 
     /**
@@ -36,7 +44,7 @@ class InterceptLayoutElement
      */
     public function afterRenderNonCachedElement(Layout $subject, $result, $name)
     {
-        if ($subject->isUiComponent($name)) {
+        if (!$this->helper->isModuleEnabled() || $subject->isUiComponent($name)) {
             return $result;
         }
 
